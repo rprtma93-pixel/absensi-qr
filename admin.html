@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Absensi</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="card">
+  <h1>📊 Data Absensi</h1>
+
+  <button onclick="hapusData()" class="btn-danger">Hapus Semua</button>
+  <button onclick="exportJSON()" class="btn-primary">Export JSON</button>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nama</th>
+        <th>Waktu</th>
+      </tr>
+    </thead>
+    <tbody id="dataAbsen"></tbody>
+  </table>
+</div>
+
+<script src="js/absensi.js"></script>
+<script>
+  tampilkanAdmin();
+</script>
+
+</body>
+</html>

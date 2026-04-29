@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Absensi Scan QR</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body{
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg,#1e90ff,#00c6ff);
+      min-height:100vh;
+      margin:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .card{
+      background:#fff;
+      width:380px;
+      border-radius:18px;
+      padding:20px;
+      box-shadow:0 10px 25px rgba(0,0,0,.2);
+      text-align:center;
+    }
+    h1{
+      margin:0 0 10px;
+      font-size:22px;
+      color:#1e90ff;
+    }
+    p{
+      font-size:14px;
+      color:#555;
+    }
+    #reader{
+      width:100%;
+      margin:15px auto;
+      border-radius:12px;
+      overflow:hidden;
+    }
+    .result{
+      margin-top:15px;
+      padding:12px;
+      border-radius:10px;
+      display:none;
+    }
+    .success{
+      background:#e8fff1;
+      color:#0f8a3a;
+    }
+    .error{
+      background:#ffecec;
+      color:#b10000;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:15px;
+      font-size:13px;
+    }
+    th,td{
+      border:1px solid #ddd;
+      padding:8px;
+    }
+    th{
+      background:#1e90ff;
+      color:#fff;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Absensi Scan QR</h1>
+  <p>Arahkan kamera ke QR Code untuk absen</p>
+
+  <div id="reader"></div>
+
+  <div id="msg" class="result"></div>
+
+  <table id="tabelAbsen">
+    <thead>
+      <tr>
+        <th>Nama</th>
+        <th>Waktu</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+  const msg = document.getElementById('msg');
+  const tbody = document.querySelector('#tabelAbsen tbody');
+
+  function showMessage(text, type){
+    msg.innerText = text;
+    msg.className = 'result ' + type;
+    msg.style.display = 'block';
+  }
+
+  function onScanSuccess(decodedText) {
+    const waktu = new Date().toLocaleString();
+
+    const dataAbsen = JSON.parse(localStorage.getItem('absensi')) || [];
+
+    // Cegah absen ganda di hari yang sama
+    const hariIni = new Date().toLocaleDateString();
+    const sudahAbsen = dataAbsen.find(d => d.nama === decodedText && d.hari === hariIni);
+    if(sudahAbsen){
+      showMessage('❌ ' + decodedText + ' sudah absen hari ini', 'error');
+      return;
+    }
+
+    const record = { nama: decodedText, waktu: waktu, hari: hariIni };
+    dataAbsen.push(record);
+    localStorage.setItem('absensi', JSON.stringify(dataAbsen));
+
+    tampilkanData();
+    showMessage('✅ Absensi berhasil: ' + decodedText, 'success');
+  }
+
+  function onScanFailure(error) {
+    // diamkan
+  }
+
+  function tampilkanData(){
+    tbody.innerHTML = '';
+    const dataAbsen = JSON.parse(localStorage.getItem('absensi')) || [];
+    dataAbsen.forEach(d => {
+      const row = document.createElement('tr');
+      row.innerHTML = `<td>${d.nama}</td><td>${d.waktu}</td>`;
+      tbody.appendChild(row);
+    });
+  }
+
+  tampilkanData();
+
+  const html5QrcodeScanner = new Html5QrcodeScanner(
+    "reader",
+    { fps: 10, qrbox: 250 },
+    false
+  );
+
+  html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+</script>
+
+<button onclick="exportData()" style="margin-top:10px;padding:8px 16px;border:none;background:#1e90ff;color:white;border-radius:20px;cursor:pointer;">Export JSON</button>
+</div>
+<script>
+  function exportData(){
+    const data = localStorage.getItem('absensi') || '[]';
+    const blob = new Blob([data], {type: 'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'absensi.json';
+    a.click();
+  }
+</script>
+</body>
+</html>
