@@ -1,0 +1,58 @@
+body{
+  font-family: Poppins, sans-serif;
+  background: linear-gradient(135deg,#1e90ff,#00c6ff);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  margin:0;
+}
+
+.card{
+  background:white;
+  width:420px;
+  padding:20px;
+  border-radius:18px;
+  box-shadow:0 10px 25px rgba(0,0,0,.2);
+}
+
+h1{
+  text-align:center;
+  color:#1e90ff;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:15px;
+  font-size:14px;
+}
+
+th,td{
+  border:1px solid #ddd;
+  padding:8px;
+  text-align:center;
+}
+
+th{
+  background:#1e90ff;
+  color:white;
+}
+
+button{
+  padding:8px 14px;
+  border:none;
+  border-radius:20px;
+  cursor:pointer;
+  margin:5px 3px;
+}
+
+.btn-primary{
+  background:#1e90ff;
+  color:white;
+}
+
+.btn-danger{
+  background:#e74c3c;
+  color:white;
+}
